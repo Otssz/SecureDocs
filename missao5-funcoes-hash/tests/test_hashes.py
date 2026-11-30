@@ -1,15 +1,3 @@
-"""
-Testes da biblioteca securedocs_hash.
-
-Executar:   python -m pytest -v      (ou)   python tests/test_hashes.py
-
-Valida as implementações de três formas:
-  1. Vetores de teste oficiais (RFC 1321, FIPS 180-4, FIPS 202, RFC 4231);
-  2. Comparação com o módulo hashlib (OpenSSL) em milhares de entradas aleatórias,
-     incluindo os tamanhos críticos ao redor das fronteiras de bloco/padding;
-  3. Propriedades e ataques (avalanche, extensão de comprimento, colisões reais).
-"""
-
 import hashlib
 import hmac as std_hmac
 import os
@@ -19,16 +7,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import securedocs_hash as sh  # noqa: E402
-from securedocs_hash import attacks  # noqa: E402
+import securedocs_hash as sh
+from securedocs_hash import attacks
 
-# ---------------------------------------------------------------- vetores oficiais
 VECTORS = {
-    # RFC 1321, apêndice A.5
     ("md5", b""): "d41d8cd98f00b204e9800998ecf8427e",
     ("md5", b"abc"): "900150983cd24fb0d6963f7d28e17f72",
     ("md5", b"message digest"): "f96b697d7cb7938d525a2f31aaf161d0",
-    # FIPS 180-4 (exemplos do NIST)
     ("sha1", b"abc"): "a9993e364706816aba3e25717850c26c9cd0d89d",
     ("sha224", b"abc"): "23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7",
     ("sha256", b"abc"): "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
@@ -38,7 +23,6 @@ VECTORS = {
                         "8086072ba1e7cc2358baeca134c825a7",
     ("sha512", b"abc"): "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a"
                         "2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f",
-    # FIPS 202
     ("sha3_256", b""): "a7ffc6f8bf1ed76651c14756a061d662f580ff4de43b49fa82d80a4b80f8434a",
     ("sha3_256", b"abc"): "3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532",
     ("sha3_512", b"abc"): "b751850b1a57168a5693cd924b6b096e08f621827444f70d884f5d0240d2712e"
@@ -52,7 +36,6 @@ def test_official_vectors():
 
 
 def test_million_a_sha256():
-    """Vetor longo do FIPS 180-4: 1 milhão de letras 'a' (processado em pedaços)."""
     h = sh.sha256()
     for _ in range(1000):
         h.update(b"a" * 1000)
@@ -102,7 +85,6 @@ def test_derived_constants():
 
 
 def test_hmac_rfc4231():
-    # RFC 4231, caso de teste 2
     key, msg = b"Jefe", b"what do ya want for nothing?"
     assert sh.HMAC(key, msg).hexdigest() == \
         "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
@@ -130,7 +112,6 @@ def test_length_extension_works_on_merkle_damgard():
     for cls in [sh.MD5, sh.SHA1, sh.SHA256, sh.SHA512]:
         tag = cls(secret + msg).digest()
         forged_msg, forged_tag = attacks.length_extension(cls, tag, len(secret), msg, ext)
-        # O servidor, que conhece o segredo, aceita a mensagem forjada:
         assert cls(secret + forged_msg).digest() == forged_tag
         assert forged_msg.endswith(ext)
 
@@ -181,8 +162,8 @@ def test_manifest(tmp_path=None):
     (d / "b.txt").write_text("contrato B adulterado")
     r = sh.verify_manifest(d, m, key)
     assert r["alterados"] == ["b.txt"] and r["manifesto_autentico"]
-    m["arquivos"]["b.txt"] = sh.hash_file(d / "b.txt", "sha3_256")   # invasor "conserta" o manifesto
-    assert not sh.verify_manifest(d, m, key)["manifesto_autentico"]   # mas o HMAC denuncia
+    m["arquivos"]["b.txt"] = sh.hash_file(d / "b.txt", "sha3_256")
+    assert not sh.verify_manifest(d, m, key)["manifesto_autentico"]
 
 
 if __name__ == "__main__":

@@ -1,21 +1,3 @@
-"""
-securedocs_hash – Biblioteca didática de funções hash criptográficas em Python puro.
-
-Projeto SecureDocs (TechSecure) – Missão 5: "O documento foi alterado".
-
-Algoritmos implementados do zero (sem usar hashlib no cálculo):
-    MD5, SHA-1, SHA-224, SHA-256, SHA-384, SHA-512, SHA-512/224, SHA-512/256,
-    SHA3-224, SHA3-256, SHA3-384, SHA3-512, SHAKE128, SHAKE256 e HMAC.
-
-Uso rápido:
-    >>> import securedocs_hash as sh
-    >>> sh.sha256(b"abc").hexdigest()
-    'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'
-    >>> sh.new("sha3_256", b"abc").hexdigest()[:16]
-    '3a985da74fe225b2'
-    >>> sh.hash_file("contrato.pdf", "sha256")          # doctest: +SKIP
-"""
-
 from .md5 import MD5, md5
 from .sha1 import SHA1, sha1
 from .sha2 import (SHA224, SHA256, SHA384, SHA512, SHA512_224, SHA512_256,
@@ -45,7 +27,6 @@ ALGORITHMS = {
     "shake_256": SHAKE256,
 }
 
-# Classificação de segurança (situação em 2026)
 STATUS = {
     "md5": "QUEBRADO – colisões em segundos (Wang 2004; prefixo escolhido, Stevens 2007)",
     "sha1": "QUEBRADO – colisão prática SHAttered (2017) e prefixo escolhido (2020)",
@@ -65,7 +46,6 @@ STATUS = {
 
 
 def new(name: str, data: bytes = b""):
-    """Cria um objeto hash pelo nome (mesma ideia de ``hashlib.new``)."""
     key = name.lower().replace("-", "_").replace("/", "_")
     aliases = {"sha3256": "sha3_256", "sha_256": "sha256", "sha_1": "sha1"}
     key = aliases.get(key, key)

@@ -1,20 +1,3 @@
-"""
-Interface de linha de comando do securedocs_hash.
-
-Exemplos:
-    python -m securedocs_hash hash contrato.pdf                    # SHA-256 (padrão)
-    python -m securedocs_hash hash contrato.pdf -a todos            # todos os algoritmos
-    python -m securedocs_hash comparar contrato.pdf recebido.pdf -a sha3_256
-    python -m securedocs_hash verificar recebido.pdf <hash_esperado> -a sha256
-    python -m securedocs_hash texto "Olá, SecureDocs" -a md5
-    python -m securedocs_hash hmac contrato.pdf --chave segredo
-    python -m securedocs_hash manifesto criar  pasta_docs --chave segredo
-    python -m securedocs_hash manifesto verificar pasta_docs --chave segredo
-    python -m securedocs_hash avalanche -a sha256 -n 500
-    python -m securedocs_hash aniversario -a sha256 -b 32
-    python -m securedocs_hash listar
-"""
-
 from __future__ import annotations
 
 import argparse
